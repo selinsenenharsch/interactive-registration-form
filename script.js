@@ -61,18 +61,25 @@ function validateEmail() {
 }
 
 function validatePassword() {
-    const { valueMissing, tooShort, patternMismatch } = passwordInput.validity;
+    const value = passwordInput.value;
+    const { valueMissing, tooShort } = passwordInput.validity;
+
+    const hasUpperCase = /[A-Z]/.test(value);
+    const hasLowerCase = /[a-z]/.test(value);
+    const hasNumber = /[0-9]/.test(value);
+
     let errorMessage = "";
 
-    if (valueMissing) {
+    if (valueMissing || value.length === 0) {
         errorMessage = "Password is required.";
-    } else if (tooShort) {
-        errorMessage = `Password must be at least ${passwordInput.minLength} characters long.`;
-    } else if (patternMismatch) {
+    } else if (tooShort || value.length < 8) {
+        errorMessage = "Password must be at least 8 characters long.";
+    } else if (!hasUpperCase || !hasLowerCase || !hasNumber) {
         errorMessage =
-            "Password must include at least one uppercase letter, one lowercase letter, and one number.";
+            "Password must include an uppercase letter, a lowercase letter, and a number.";
     }
 
+    passwordInput.setCustomValidity(errorMessage);
     setFieldError(passwordInput, passwordError, errorMessage);
 
     if (confirmPasswordInput.value.length > 0) {
@@ -83,18 +90,17 @@ function validatePassword() {
 }
 
 function validateConfirmPassword() {
-    const { valueMissing } = confirmPasswordInput.validity;
+    const confirmValue = confirmPasswordInput.value;
+    const passwordValue = passwordInput.value;
     let errorMessage = "";
 
-    confirmPasswordInput.setCustomValidity("");
-
-    if (valueMissing) {
+    if (confirmValue.length === 0) {
         errorMessage = "Please confirm your password.";
-    } else if (confirmPasswordInput.value !== passwordInput.value) {
+    } else if (confirmValue !== passwordValue) {
         errorMessage = "Passwords do not match.";
-        confirmPasswordInput.setCustomValidity(errorMessage);
     }
 
+    confirmPasswordInput.setCustomValidity(errorMessage);
     setFieldError(confirmPasswordInput, confirmPasswordError, errorMessage);
     return errorMessage === "";
 }
@@ -120,23 +126,23 @@ form.addEventListener("submit", (event) => {
         { input: confirmPasswordInput, valid: isConfirmPasswordValid },
     ];
 
-  const firstInvalid = allFields.find((field) => !field.valid);
-  if (firstInvalid) {
-    firstInvalid.input.focus();
-    return;
-  }
+    const firstInvalid = allFields.find((field) => !field.valid);
+    if (firstInvalid) {
+        firstInvalid.input.focus();
+        return;
+    }
 
-  const cleanUsername = usernameInput.value.trim();
-  localStorage.setItem(STORAGE_KEY, cleanUsername);
+    const cleanUsername = usernameInput.value.trim();
+    localStorage.setItem(STORAGE_KEY, cleanUsername);
 
-  successMessage.textContent = `Registration successful! Welcome, ${cleanUsername}.`;
-  form.reset();
+    successMessage.textContent = `Registration successful! Welcome, ${cleanUsername}.`;
+    form.reset();
 
-  [usernameInput, emailInput, passwordInput, confirmPasswordInput].forEach((input) => {
-    input.classList.remove("input-valid", "input-error");
-  });
+    [usernameInput, emailInput, passwordInput, confirmPasswordInput].forEach((input) => {
+        input.classList.remove("input-valid", "input-error");
+    });
 
-  loadSavedUsername();
+    loadSavedUsername();
 });
 
 loadSavedUsername();
